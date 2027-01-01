@@ -1,0 +1,44 @@
+[
+  {
+    "id":"vanguard", "name":"Vanguard", "role":"All-rounder",
+    "description":"An adaptable duelist with a gold V crest. Chain fast jabs into a heavy blow or close the gap with a burst of thrust.",
+    "color":"#2966ec", "attack":78, "defense":77, "speed":76, "agility":76, "energy":78,
+    "special":"Comet Drive", "strength":"Balanced at every range", "weakness":"Special leaves the guard open",
+    "components":["V-fin sensor","Dual piston fists","Vector booster"]
+  },
+  {
+    "id":"bulwark", "name":"Bulwark", "role":"Defender",
+    "description":"Broad shield fists absorb punishment. Stand firm behind the guard, then punish overextended rivals with a shock wave.",
+    "color":"#e43e43", "attack":82, "defense":99, "speed":51, "agility":56, "energy":80,
+    "special":"Rampart Pulse", "strength":"Exceptional armor and guard", "weakness":"Slow to pursue",
+    "components":["Slab visor","Shield gauntlets","Anchor boots"]
+  },
+  {
+    "id":"specter", "name":"Specter", "role":"Skirmisher",
+    "description":"A low-profile frame built for quick exchanges. Slip into range, land a flurry and retreat before the counter.",
+    "color":"#46efac", "attack":72, "defense":54, "speed":99, "agility":93, "energy":73,
+    "special":"Phantom Cut", "strength":"Rapid dashes and attacks", "weakness":"Light armor",
+    "components":["Split optic","Edge bracers","Silent thrusters"]
+  },
+  {
+    "id":"helios", "name":"Helios", "role":"Gunner",
+    "description":"A bright orange cannon frame that builds charge quickly. Fire a plasma shot down the lane to control open space.",
+    "color":"#ff7928", "attack":76, "defense":64, "speed":69, "agility":70, "energy":99,
+    "special":"Solar Flare", "strength":"Long-range plasma and fast charging", "weakness":"Vulnerable up close",
+    "components":["Range optic","Plasma cannon","Solar capacitor"]
+  },
+  {
+    "id":"tempest", "name":"Tempest", "role":"Aerial ace",
+    "description":"Swept wings lift this lightweight frame high above the arena. Launch a diving strike to catch a rival off guard.",
+    "color":"#21d5ff", "attack":70, "defense":59, "speed":90, "agility":100, "energy":87,
+    "special":"Sky Breaker", "strength":"High jumps and long reach in flight", "weakness":"Low impact per jab",
+    "components":["Aero crown","Swept wings","Turbine heels"]
+  },
+  {
+    "id":"titan", "name":"Titan", "role":"Grappler",
+    "description":"A compact industrial heavyweight with oversized clamps. Get inside the guard and drive the opponent into the deck.",
+    "color":"#ffca28", "attack":100, "defense":91, "speed":47, "agility":48, "energy":61,
+    "special":"Seismic Clamp", "strength":"Guard-breaking grab and heavy damage", "weakness":"Short special reach",
+    "components":["Roll cage","Hydraulic clamps","Pile-driver legs"]
+  }
+]

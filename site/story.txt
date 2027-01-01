@@ -1,0 +1,5 @@
+Somewhere between school, homework and a handful of batteries, there was a little world where miniature robots could become champions.
+
+Power Quest was one of those games that stayed with me.
+
+Project Overdrive is my way of celebrating that experience, bringing together everything I loved about building robots, meeting rivals and fighting my way through a tournament, with the possibilities of modern game development.

@@ -1,0 +1,11 @@
+builds/
+site/build/
+site/node_modules/
+.godot/
+.venv/
+__pycache__/
+*.pyc
+.toolchain/
+reports/
+.env
+*.sav

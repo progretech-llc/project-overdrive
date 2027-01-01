@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+root="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -x "$root/.toolchain/godot" ]; then
+    export XDG_DATA_HOME="$root/.toolchain/data"
+    export XDG_CONFIG_HOME="$root/.toolchain/config"
+    export XDG_CACHE_HOME="$root/.toolchain/cache"
+    if [ "${OVERDRIVE_TEST:-0}" = 1 ]; then
+        export XDG_DATA_HOME="$OD_TEST_ROOT"
+        export XDG_CONFIG_HOME="$OD_TEST_ROOT"
+        export XDG_CACHE_HOME="$OD_TEST_ROOT"
+    fi
+    exec "$root/.toolchain/godot" "$@"
+fi
+exec godot "$@"

@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0-alpha.1",
+  "date": "2027-01-01",
+  "channel": "Combat alpha",
+  "inputs": ["Keyboard", "Gamepad", "Touch"],
+  "title": "The first six enter the ring",
+  "notes": ["Choose one of six original miniature robots, mix a paint color and fight a computer rival.", "Win your way up the tournament ladder. Each model has its own speed, armor and signature technique.", "Play in the browser, save up to three local runs and take a verified copy offline."],
+  "next": ["Explore a neighborhood of model shops and rival clubs.", "Swap individual motors, batteries and armor plates in the workshop.", "Meet your rivals outside the tournament."],
+  "issues": ["This build concentrates on the tournament. Town exploration, a story campaign and equipment upgrades are in development.", "WebGL 2 is required to fight in the browser. Use a native build if your device disables hardware graphics.", "Clearing site data removes local saves. Back up a slot before switching devices."],
+  "history": []
+}
