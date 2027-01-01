@@ -1,17 +1,17 @@
 {
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.0-alpha.2",
   "date": "2027-01-01",
   "channel": "Figure RPG alpha",
-  "inputs": [
-    "Keyboard",
-    "Gamepad",
-    "Touch"
-  ],
-  "title": "After school in Riverbend",
+  "inputs": ["Keyboard", "Gamepad", "Touch"],
+  "title": "A style of their own",
   "notes": [
-    "Six articulated figures bring their original combat timing to the hobby shop table.",
+    "Six articulated figures bring their original combat timing to the hobby shop table, with differentiated idle, guard, landing and aerial movement for each fighter.",
+    "Signature attacks now have distinct wind-up and release effects, and normal strikes use inked slash marks.",
+    "Figure materials now vary by quality tier, with crisper cel shading and selective ink on higher tiers.",
+    "Riverbend has been updated with distinct buildings, vegetation, river detail and street furniture. The blue shop, home and school now have separate roof details and signs.",
+    "Low quality now uses reduced geometry of 7680 to 8940 triangles per figure, loaded lazily only when Low is selected.",
     "Open Neighborhood or press N to leave your workbench. Head to the blue shop, change your paint, meet Rin by the river and challenge the club.",
-    "Keyboard, gamepad and touch controls work in the browser. Existing version-one save slots carry forward.",
+    "Keyboard, gamepad and touch controls work in the browser. Existing save slots carry forward.",
     "Switch between Low, Medium, High and Ultra figure quality in the browser. The launcher respects reduced motion."
   ],
   "next": [
@@ -25,6 +25,16 @@
     "Clearing site data removes local saves. Back up a slot before switching devices."
   ],
   "history": [
+    {
+      "title": "After school in Riverbend",
+      "version": "0.2.0-alpha.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Six articulated figures bring their original combat timing to the hobby shop table.",
+        "Open Neighborhood or press N to leave your workbench. Head to the blue shop, change your paint, meet Rin by the river and challenge the club.",
+        "Keyboard, gamepad and touch controls work in the browser. Existing save slots carry forward."
+      ]
+    },
     {
       "title": "The first six enter the ring",
       "version": "0.1.0-alpha.1",

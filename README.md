@@ -8,7 +8,7 @@
 
 Some games stay with you. Edwin Rodriguez created Overdrive out of appreciation for Power Quest and the miniature robot games of the handheld era.
 
-The combat alpha includes six articulated action figures, custom paint, a five-bout tournament and a workshop. Choose a chassis, study its signature move and try to earn a crown. The browser launcher offers three local save slots with import, export and recovery. You can play without an account. Press N to visit Riverbend. Walk toward the blue shop to change your figure, then meet Rin near the river. Enter interacts with a landmark or person. Component swaps are planned.
+The 0.2.0-alpha.2 combat alpha includes six articulated action figures, custom paint, a five-bout tournament and a workshop. Choose a chassis, study its signature move and try to earn a crown. The browser launcher offers three local save slots with import, export and recovery. You can play without an account. Press N to visit Riverbend. Walk toward the blue shop to change your figure, then meet Rin near the river. Enter interacts with a landmark or person. Low quality uses reduced figure geometry of 7680 to 8940 triangles per figure, loaded lazily only when Low is selected. Component swaps are planned.
 
 ## Run the game
 

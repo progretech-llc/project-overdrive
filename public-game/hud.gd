@@ -1,4 +1,5 @@
 extends Control
+const Rig = preload("res://rig.gd")
 const NAVY := Color("0a1024")
 const PALE := Color("e9f7ff")
 const ICE := Color("54efff")
@@ -60,36 +61,183 @@ func meter(i: int):
 	elif unit.combo>=2:
 		label("%d HITS"%unit.combo,pos,164,30,GOLD,2*i,true)
 
+func jitter(n: float) -> float:
+	return fposmod(sin(n*127.1)*43758.5453,1.0)
+
+func slash(pos: Vector2,radius: float,a0: float,span: float,thick: float,body: Color,edge: Color,face: int,segs: int,edged: bool):
+	# Pointed anime crescent: outer rim leads, inner rim bends back for a saber tip.
+	var pts := PackedVector2Array()
+	pts.resize((segs+1)*2)
+	var bend: float = 0.17 if face>0 else -0.17
+	for i in segs+1:
+		var u: float = float(i)/float(segs)
+		var w: float = sin(PI*u)
+		pts[i] = pos+Vector2.RIGHT.rotated(a0+span*u)*(radius+thick*w)
+	for i in segs+1:
+		var u: float = 1.0-float(i)/float(segs)
+		var w: float = sin(PI*u)
+		pts[segs+1+i] = pos+Vector2.RIGHT.rotated(a0+span*u+bend*w)*(radius-thick*0.42*w)
+	draw_colored_polygon(pts,body)
+	if edged:
+		for i in range(segs/2,segs):
+			draw_line(pts[i],pts[i+1],edge,2.0)
+
+func signature(unit,hand: Vector2,tint: Color):
+	var q: int = Rig.quality
+	var calm: bool = Rig.calm
+	var face: int = int(unit.face)
+	match str(unit.spec.get("id","")):
+		"vanguard":
+			# Fin sweep: a clean double crescent finisher.
+			var a0: float = -1.25 if face>0 else PI-1.25
+			slash(hand,52.0,a0,2.5,9.0,Color(tint,0.5),Color(PALE,0.45),face,5+q,true)
+			if q>=2:
+				slash(hand,33.0,a0+0.3,1.9,5.5,Color(PALE,0.28),Color(PALE,0.22),face,4+q,false)
+		"bulwark":
+			# Shoulder-shell slam: jagged ground cracks radiate from the impact.
+			var ground: Vector2 = game.camera.unproject_position(Vector3(unit.x+unit.face*1.6,0.12,0.5))
+			for i in 2+q:
+				var dir := Vector2.RIGHT.rotated(0.35+2.45*jitter(float(i)*9.13))
+				var prev := ground
+				for s in 3:
+					var step: float = 13.0+9.0*jitter(float(i)*3.7+float(s)*5.1)
+					var nxt := prev+dir*step+dir.orthogonal()*(6.0*jitter(float(i)*7.9+float(s)*2.3)-3.0)
+					draw_line(prev,nxt,Color(tint,0.55),2.5)
+					prev=nxt
+		"specter":
+			# Scarf ribbon trailing behind the dive.
+			var segs: int = 6+2*q
+			var pts := PackedVector2Array()
+			pts.resize((segs+1)*2)
+			var phase: float = 0.0 if calm else game.time*6.0
+			var base := hand+Vector2(-face*6.0,16.0)
+			for i in segs+1:
+				var u: float = float(i)/float(segs)
+				var x: float = base.x-face*u*(26.0+segs*7.0)
+				var y: float = base.y+u*34.0+(0.0 if calm else 7.0*sin(phase+u*5.2))
+				pts[i] = Vector2(x,y-7.0*(1.0-u))
+				pts[segs+1+i] = Vector2(x,y+7.0*(1.0-u))
+			draw_colored_polygon(pts,Color(tint,0.4))
+		"helios":
+			# Solar corona: alternating gold and ivory rays around the charge point.
+			var rays: int = 8+2*q
+			var spin: float = 0.0 if calm else game.time*2.2
+			for j in rays:
+				var dir := Vector2.RIGHT.rotated(spin+TAU*float(j)/float(rays))
+				var side := dir.orthogonal()
+				var r0: float = 30.0
+				var ray_len: float = 16.0+13.0*jitter(float(j)*8.4)
+				draw_colored_polygon(PackedVector2Array([hand+dir*r0+side*3.4,hand+dir*(r0+ray_len),hand+dir*r0-side*3.4]),Color(GOLD,0.55) if j%2 else Color(PALE,0.4))
+		"tempest":
+			# Flight swoosh: stacked trailing arcs behind the dive direction.
+			var back: float = PI if face>0 else 0.0
+			for i in 3+q:
+				draw_arc(hand,34.0+13.0*float(i),back-0.62,back+0.62,9,Color(tint,maxf(0.0,0.4-0.09*float(i))),3.0)
+		"titan":
+			# Crimson championship shards pop out of the slam point.
+			var origin: Vector2 = game.camera.unproject_position(Vector3(unit.x+unit.face*1.6,0.12,0.5))
+			var grow: float = minf(1.0,(unit.elapsed-unit.windup)*3.0)
+			for i in 3+q:
+				var dir := Vector2.RIGHT.rotated(PI*(1.12+0.76*jitter(float(i)*6.7)))
+				var base := origin+dir*6.0
+				var shard_len: float = (18.0+26.0*jitter(float(i)*4.9))*grow
+				draw_colored_polygon(PackedVector2Array([base+dir.orthogonal()*4.5,base+dir*shard_len,base-dir.orthogonal()*4.5]),Color(RED,0.5) if i%2 else Color(GOLD,0.45))
+		_:
+			draw_arc(hand,46.0,-0.8,1.2,11,Color(PALE,0.4),3.0)
+
+func burst(p: Vector2,t: float,size: float,guarded: bool,phase: float):
+	var q: int = Rig.quality
+	var fade: float = 1.0-t
+	var tint: Color = ICE if guarded else GOLD
+	var d: float = 91.0*size
+	# Angular shockwave: an expanding hexagon instead of a circle.
+	var ring: float = d*t*0.79+4.0
+	var hex := PackedVector2Array()
+	hex.resize(6)
+	for i in 6:
+		hex[i] = p+Vector2.RIGHT.rotated(phase*0.37+TAU*float(i)/6.0)*ring
+	for i in 6:
+		draw_line(hex[i],hex[(i+1)%6],Color(tint,fade*0.8),maxf(1.0,4.0*fade))
+	if guarded:
+		# Guarded contact: a clamped diamond flash with four short clamp ticks.
+		var core: float = d*0.14*(0.5+t)
+		draw_colored_polygon(PackedVector2Array([p+Vector2(0,-core),p+Vector2(core*0.6,0),p+Vector2(0,core),p+Vector2(-core*0.6,0)]),Color(PALE,fade*0.9))
+		for j in 4:
+			var dir := Vector2.RIGHT.rotated(phase+TAU*float(j)/4.0)
+			var base := p+dir*(core*1.6)
+			draw_colored_polygon(PackedVector2Array([base+dir.orthogonal()*3.0*fade,base+dir*7.0*fade,base-dir.orthogonal()*3.0*fade]),Color(ICE,fade*0.7))
+	else:
+		# Original angular starburst core.
+		var spikes: int = 4+q
+		var ro: float = d*t*0.52
+		var star := PackedVector2Array()
+		star.resize(spikes*2)
+		for i in spikes*2:
+			var rr: float = ro if i%2==0 else ro*0.36
+			star[i] = p+Vector2.RIGHT.rotated(phase+PI*float(i)/float(spikes))*rr
+		draw_colored_polygon(star,Color(tint,fade*0.85))
+		draw_circle(p,maxf(1.0,ro*0.3),Color(PALE,fade))
+		# Angular splinters flying outward.
+		var n: int = 5+q
+		for j in n:
+			var a: float = phase+TAU*float(j)/float(n)+(jitter(phase*13.7+float(j)*7.3)-0.5)*0.55
+			var dir := Vector2.RIGHT.rotated(a)
+			var side := dir.orthogonal()
+			var reach: float = d*(0.3+0.7*t)*(0.6+0.8*jitter(phase*3.1+float(j)*11.9))
+			var halfw: float = d*0.05*fade*(1.25 if j%2 else 0.7)
+			var base := p+dir*(reach*0.36)
+			var tip := p+dir*reach
+			var col: Color = Color(PALE,fade) if j%2 else Color(tint,fade)
+			draw_colored_polygon(PackedVector2Array([base+side*halfw,tip,base-side*halfw,base-dir*halfw*0.9]),col)
+
 func trails(unit):
 	var center: Vector2 = game.camera.unproject_position(Vector3(unit.x,unit.alt+1.34,0))
 	var special: bool = unit.move=="special" and unit.elapsed < unit.windup+unit.hold
 	var thrust: bool = absf(unit.vx)>7.7
 	var tint: Color = unit.color.lightened(0.36)
 	if thrust:
-		var sign_x := signf(unit.vx)
-		for i in 6:
-			var origin := center+Vector2(-sign_x*(57+i*5),i*18-35)
-			var tail := origin-Vector2(sign_x*(86+44*sin(game.time*42+i)),0)
-			draw_colored_polygon(PackedVector2Array([tail,origin-Vector2(0,4),origin+Vector2(0,4)]),Color(tint,0.77))
+		var sign_x: float = signf(unit.vx)
+		var lines: int = 3+Rig.quality
+		if Rig.calm:
+			lines = mini(lines,4)
+		for i in lines:
+			var origin := center+Vector2(-sign_x*(57.0+5.0*float(i)),18.0*float(i)-35.0)
+			var length: float = (60.0+48.0*jitter(float(i)*7.31)) if Rig.calm else (84.0+46.0*absf(sin(game.time*42.0+float(i))))
+			var tail := origin-Vector2(sign_x*length,0)
+			draw_colored_polygon(PackedVector2Array([tail,origin-Vector2(0,3),origin+Vector2(0,3)]),Color(tint,0.55))
+		if unit.dash>0 and unit.alt<=0:
+			# Restrained dust kicked up behind a grounded dash.
+			var ground: Vector2 = game.camera.unproject_position(Vector3(unit.x-sign_x*0.3,0.07,0.4))
+			for i in Rig.quality:
+				var radius: float = 2.0+1.7*float(i)+(0.0 if Rig.calm else 1.4*absf(sin(game.time*19.0+2.4*float(i))))
+				draw_circle(ground+Vector2(-sign_x*(13.0+12.0*float(i)),2.0+2.5*float(i)),radius,Color(0.78,0.74,0.66,0.15-0.035*float(i)))
 	if special:
-		var f := minf(1,unit.elapsed/unit.windup)
+		var f: float = minf(1.0,unit.elapsed/unit.windup)
 		var h: Vector2 = game.camera.unproject_position(Vector3(unit.x+unit.face*(0.64+unit.extension()*1.42),unit.alt+1.72,0.62))
 		draw_circle(h,69*f+1,Color(tint,0.27))
-		for j in 3:
-			var angle: float = game.time*7+j*TAU/3
-			draw_arc(h,f*57+1,angle,angle+1.24,11,tint,5)
-			draw_arc(h,f*45+1,-angle,-angle+1.39,11,PALE,3)
-		if f>=1 and unit.spec.id in ["bulwark","titan"]:
-			var radius: float = (unit.elapsed-unit.windup)*600+11
+		if f<1.0:
+			# Windup: energy ticks converge on the fist.
+			var ticks: int = 3+Rig.quality
+			var spin: float = 0.0 if Rig.calm else game.time*7.0
+			for j in ticks:
+				var dir := Vector2.RIGHT.rotated(spin+TAU*float(j)/float(ticks))
+				var reach: float = (58.0*(1.0-f)+10.0)*(0.75+0.5*jitter(float(j)*5.7))
+				draw_line(h+dir*reach,h+dir*(reach*0.42),Color(tint,0.14+0.5*f),2.0)
+		else:
+			signature(unit,h,tint)
+		if f>=1.0 and unit.spec.id in ["bulwark","titan"]:
+			var radius: float = (unit.elapsed-unit.windup)*600.0+11.0
 			var ground: Vector2 = game.camera.unproject_position(Vector3(unit.x+unit.face*1.6,0.12,0.5))
 			draw_set_transform(ground,0,Vector2(1.6,0.31))
 			draw_arc(Vector2.ZERO,radius,0,TAU,48,tint,7)
 			draw_set_transform(Vector2.ZERO)
 	elif unit.move in ["heavy","jab"] and unit.extension()>0.53:
 		var pos: Vector2 = game.camera.unproject_position(Vector3(unit.x+unit.face*unit.extension()*1.78,unit.alt+1.73,0.66))
-		var angle := -1.04 if unit.face>0 else PI-1.04
-		draw_arc(pos,55,angle,angle+2.08,11,Color(PALE,0.69),4)
-		draw_arc(pos,63,angle+0.35,angle+1.57,9,Color(tint,0.85),4)
+		var alpha: float = clampf((unit.extension()-0.53)/0.47,0.0,1.0)
+		var is_heavy: bool = unit.move=="heavy"
+		var a0: float = -1.04 if unit.face>0 else PI-1.04
+		var segs: int = (5 if is_heavy else 4)+Rig.quality
+		slash(pos,(57.0 if is_heavy else 47.0),a0,(2.08 if is_heavy else 1.62),(10.0 if is_heavy else 7.0),Color(tint,0.62*alpha),Color(PALE,0.5*alpha),int(unit.face),segs,Rig.quality>=1)
 
 func battle():
 	for unit in game.units:
@@ -113,17 +261,8 @@ func battle():
 		for n in [48,39,30,18]:
 			draw_circle(center,n,Color(1,0.32,0.1,0.34) if n>30 else (GOLD if n==30 else PALE))
 	for fx in game.bursts:
-		var p: Vector2 = game.camera.unproject_position(fx.point)
-		var age: float = fx.age/0.24
-		var tint := ICE if fx.guard else GOLD
-		tint.a = 1-age
-		var d: float = 91*fx.size
-		draw_arc(p,age*d*0.79+4,0,TAU,28,tint,5*(1-age))
-		for j in 11:
-			var dir := Vector2.RIGHT.rotated(0.2+j*TAU/11)
-			var a := p+dir*d*age*0.85
-			var b := a+dir.orthogonal()*d*0.066*(1-age)
-			draw_colored_polygon(PackedVector2Array([a,b,a+dir*d*(1-age)*(0.62 if j%2 else 1.2)]),tint if j%2 else Color(PALE,tint.a))
+		var phase: float = fposmod(fx.point.x*7.13+fx.point.y*3.71+fx.point.z*1.97,TAU)
+		burst(game.camera.unproject_position(fx.point),clampf(float(fx.age)/0.24,0.0,1.0),float(fx.size),bool(fx.guard),phase)
 	if game.ending>=0:
 		cut(465,246,339,104,NAVY,38)
 		label("K.O." if game.remaining>0 else "TIME",640,326,78,GOLD,1,true)

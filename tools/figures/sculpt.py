@@ -3,6 +3,7 @@ from pathlib import Path
 import math as m, json
 D=Path(__file__).resolve().parents[2]/'public-game'
 bots=json.loads((D/'roster.json').read_text())
+low=False
 # carbon, rubber, paint, shell, detail, copper, ceramic, glass, steel, textile
 palette=[
  ('2764db','eff5ff','e73a3a','ffc333','51faff'),
@@ -19,6 +20,7 @@ def vertex(x,y,z,c,light=1):
     v.append([round(x*1000),round(y*1000),round(z*1000),c,round(100*min(1.1,light))])
     return len(v)-1
 def loft(c,rings,n=12,power=.94):
+    if low:n=max(5,int(round(n*.55)))
     rows=[]
     for i,(h,w,d,*offset) in enumerate(rings):
         x,z=(offset+[0,0])[:2]
@@ -186,14 +188,19 @@ def shoe(d):
     for j in (-1,1):orb(5,j*.159,.047,-.028,.033,.059,.056,8)
     if k==4:
         for j in range(2):side(3 if j else 2,d,[(.109,.09,-.07),(.21,.043,-.089),(.228,.282-j*.162,-.54),(.133,.231,-.176)],.055)
-for k,b in enumerate(bots):
-    objects=[]
-    paint,shell,accent,trim,lens=palette[k]
-    b['color']='#'+paint
-    head();trunk()
-    for fun in [shoulder,lambda d:limb(0),lambda d:limb(1),hand,lambda d:limb(2),lambda d:limb(3),shoe]:
-        for d in [-1,1]:fun(d)
-    data=dict(palette=['11182b','26304a',paint,shell,accent,trim,'ffffff',lens,'77879d','ad45dc'],parts=objects)
-    (D/'figures'/(b['id']+'.json')).write_text(json.dumps(data,separators=(',',':')))
-    print(b['name'],sum(len(t)//3 for _,t in objects))
+def emit(low_flag,suffix):
+    global low,objects,k
+    low=low_flag
+    for k,b in enumerate(bots):
+        objects=[]
+        paint,shell,accent,trim,lens=palette[k]
+        b['color']='#'+paint
+        head();trunk()
+        for fun in [shoulder,lambda d:limb(0),lambda d:limb(1),hand,lambda d:limb(2),lambda d:limb(3),shoe]:
+            for d in [-1,1]:fun(d)
+        data=dict(palette=['11182b','26304a',paint,shell,accent,trim,'ffffff',lens,'77879d','ad45dc'],parts=objects)
+        (D/'figures'/(b['id']+suffix+'.json')).write_text(json.dumps(data,separators=(',',':')))
+        print(b['name'],sum(len(t)//3 for _,t in objects))
+emit(False,'')
+emit(True,'_low')
 (D/'roster.json').write_text(json.dumps(bots,indent=2,ensure_ascii=False)+'\n')
