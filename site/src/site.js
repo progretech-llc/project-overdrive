@@ -189,7 +189,7 @@ if($('#garage')){
     ['Each special uses 50 energy. Land a hit or stay in the fight to recharge.','Try a special','/play/'],
     ['Mix a custom color, then choose Play as to take your painted frame into battle.','Mix paint','#paint'],
     ['Start with a complete chassis. The workshop changes the body and paint. Swappable motors and armor are in development.','Open the blueprint','#garage'],
-    ['Tournament circuit • Win five duels to earn a crown. Lose a bout and you can challenge that rival again. Story mode is in development.','Enter tournament','/play/'],
+    ['Tournament circuit • Win five duels to earn a crown. Lose a bout and you can challenge that rival again. Rin is waiting by the river.','Enter tournament','/play/'],
     ['A precision driver fits the screws that secure the plates. Use Explode to inspect the assembly.','Open the model','#garage'],
     ['Note to self — export a save before clearing browser data or changing devices.','Manage saves','/install/#slots']
   ];

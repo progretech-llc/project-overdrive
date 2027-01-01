@@ -9,6 +9,8 @@ const PAUSE := 1024
 const GARAGE := 2048
 const CREDITS := 4096
 const MUTE := 8192
+const TOWN := 16384
+const District = preload("res://riverside.gd")
 const SWATCHES := ["#f1f7ff","#fe4e67","#ff8a25","#fccc3c","#35edbc","#27cdff","#7065fb","#ed61d8","#364566"]
 const BASE := Vector3(0,6.42,20.2)
 const LOOK := Vector3(0,1.93,0)
@@ -53,6 +55,16 @@ var audio := Effects.new()
 var save_warning := false
 var preview_rig
 var preview_unit
+var floor_set
+var neighborhood
+var street=Vector2(-6.0,.32)
+var facing=0.
+var journey=false
+var challenge=false
+var door=""
+var reveal=0.
+var token_message=""
+var next_save=0.
 
 func _ready():
 	if OS.has_feature("web"):
@@ -60,7 +72,11 @@ func _ready():
 		if browser.overdriveSlot != null:
 			slot = clampi(int(browser.overdriveSlot),1,3)
 	load_profile()
-	add_child(Stadium.new())
+	if browser and browser.overdriveQuality!=null:
+		Rig.quality=clampi(int(browser.overdriveQuality),0,3)
+		Rig.calm=browser.overdriveCalm==true
+	floor_set=Stadium.new()
+	add_child(floor_set)
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.fov = 22.8
@@ -73,6 +89,7 @@ func _ready():
 	ui.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	start_match()
+	if browser and browser.overdriveTown==true:visit()
 
 func profile_path() -> String:
 	return "user://overdrive-%d.json" % slot
@@ -133,9 +150,10 @@ func transition(next: String):
 	state = next
 	menu = 0
 	match state:
-		"paused": menu_items = ["Resume","Workshop","Restart bout","Credits"]
+		"paused": menu_items = ["Resume","Workshop","Restart bout","Credits","Neighborhood"]
 		"result": menu_items = ["Next rival" if victor==0 and not finale else ("New tournament" if finale else "Rematch"),"Workshop","Credits"]
 		_: menu_items = []
+	if next=="result" and challenge:menu_items=["Back to town","Rematch","Credits"]
 	if browser:
 		browser.overdriveState = state
 
@@ -194,6 +212,16 @@ func show_preview():
 	preview_rig.pose(preview_unit,time,0)
 
 func close_workshop(apply_choice: bool):
+	if back=="district":
+		if apply_choice:
+			if selected!=preview:stage=0
+			selected=preview
+			paint=preview_color
+			persist()
+		preview_rig.queue_free()
+		preview_rig=null
+		show_street()
+		return
 	if apply_choice:
 		if selected != preview:
 			stage = 0
@@ -212,7 +240,7 @@ func poll() -> int:
 	var mask := 0
 	if browser:
 		if browser.overdriveInput != null:
-			mask |= int(browser.overdriveInput)&2047
+			mask |= int(browser.overdriveInput)&32767
 		audio.muted = browser.overdriveMuted == true
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A): mask |= 1
 	if Input.is_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D): mask |= 2
@@ -225,6 +253,7 @@ func poll() -> int:
 	if Input.is_physical_key_pressed(KEY_U): mask |= 256
 	if Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER): mask |= ACCEPT
 	if Input.is_key_pressed(KEY_ESCAPE) or Input.is_physical_key_pressed(KEY_P): mask |= PAUSE
+	if Input.is_physical_key_pressed(KEY_N):mask|=TOWN
 	if Input.is_physical_key_pressed(KEY_B): mask |= GARAGE
 	if Input.is_physical_key_pressed(KEY_C): mask |= CREDITS
 	if Input.is_physical_key_pressed(KEY_M): mask |= MUTE
@@ -241,10 +270,39 @@ func poll() -> int:
 		if Input.is_joy_button_pressed(pad,JOY_BUTTON_RIGHT_SHOULDER): mask |= 128
 		if Input.is_joy_button_pressed(pad,JOY_BUTTON_B): mask |= 256
 		if Input.is_joy_button_pressed(pad,JOY_BUTTON_A): mask |= 4 if state=="battle" else ACCEPT
+		if Input.is_joy_button_pressed(pad,JOY_BUTTON_BACK):mask|=TOWN
 		if Input.is_joy_button_pressed(pad,JOY_BUTTON_START): mask |= PAUSE
 	return mask
 
 func navigate(edge: int):
+	if edge&TOWN and state in ["battle","paused","result"]:
+		visit()
+		return
+	if state in ["room","district","talk","homecoming","crossfade"]:
+		if edge&PAUSE:
+			challenge=false
+			show_table()
+			start_match()
+		elif edge&(ACCEPT|16):
+			if state=="room":show_street()
+			elif state=="district":
+				match door:
+					"MODEL SHOP":
+						back="district"
+						show_table()
+						open_workshop()
+					"HOME":
+						show_table()
+						bedroom()
+					"RIN":transition("talk")
+					"SCHOOL CLUB":
+						door="SCHOOL CLUB"
+						transition("talk")
+			elif state=="talk":
+				reveal=0
+				transition("crossfade")
+			elif state=="homecoming":show_street()
+		return
 	if edge&MUTE and not browser:
 		audio.muted = not audio.muted
 	if state=="battle":
@@ -288,6 +346,12 @@ func navigate(edge: int):
 			audio.fire("start")
 			back = state
 			match menu_items[menu]:
+				"Neighborhood":visit()
+				"Back to town":
+					token_message="A win and a silver star!" if victor==0 else "Practice makes a champion. Try again?"
+					challenge=false
+					show_street()
+					transition("homecoming")
 				"Resume": transition("battle")
 				"Credits": transition("credits")
 				"Workshop": open_workshop()
@@ -381,6 +445,7 @@ func simulate(dt: float, keys: int):
 			f.guard = false
 			if f.hp <= 0:
 				f.collapse = minf(1,ending*2.95)
+			if i==victor:models[i].celebration=clampf(ending*1.35,0,1)
 		if ending > 1.18:
 			transition("result")
 		return
@@ -427,15 +492,22 @@ func place_camera(track := false):
 	else:
 		dolly = 0
 		lift = 0
-	camera.position = BASE+Vector3(randf_range(-shake,shake),randf_range(-shake,shake)+lift+dolly*0.221,dolly)
+	var sx=randf_range(-shake,shake)
+	var sy=randf_range(-shake,shake)
+	camera.position=BASE+Vector3(0 if Rig.calm else sx,(0 if Rig.calm else sy)+lift+dolly*.221,dolly)
 	camera.rotation = Vector3(-atan2(BASE.y-LOOK.y,BASE.z),0,0)
 
 func _physics_process(dt: float):
+	if browser and browser.overdriveQuality!=null:
+		Rig.quality=clampi(int(browser.overdriveQuality),0,3)
+		Rig.calm=browser.overdriveCalm==true
 	var keys := poll()
 	var edge := keys&~last_keys
 	last_keys = keys
 	if edge: navigate(edge)
-	if state=="battle":
+	if state in ["district","talk","homecoming","crossfade"]:
+		stroll(keys,dt)
+	elif state=="battle":
 		time += dt
 		simulate(dt,keys)
 		place_camera(true)
@@ -449,3 +521,89 @@ func _physics_process(dt: float):
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and state=="battle" and ending<0:
 		transition("paused")
+
+func visit():
+	challenge=false
+	if not journey:
+		var raw=""
+		if browser and browser.overdriveTrail!=null:
+			raw=str(browser.overdriveTrail)
+		elif not browser and FileAccess.file_exists("user://district.json"):
+			raw=FileAccess.get_file_as_string("user://district.json")
+		if not raw.is_empty():
+			var data=JSON.parse_string(raw)
+			if data is Array and data.size()==2:
+				street=Vector2(clampf(float(data[0]),-9,9),clampf(float(data[1]),-2,4))
+				journey=true
+	if journey:show_street()
+	else:bedroom()
+
+func bedroom():
+	for model in models:model.hide()
+	models[0].show()
+	models[0].position=Vector3.ZERO
+	camera.projection=Camera3D.PROJECTION_PERSPECTIVE
+	camera.position=Vector3(3.6,3.22,10.3)
+	camera.look_at(Vector3(.98,1.61,0))
+	transition("room")
+
+func show_table():
+	if neighborhood:neighborhood.hide()
+	floor_set.show()
+	camera.projection=Camera3D.PROJECTION_PERSPECTIVE
+	place_camera()
+	for model in models:model.show()
+
+func remember():
+	var data=JSON.stringify([street.x,street.y])
+	if browser:
+		browser.overdriveTrail=data
+		if browser.overdriveRemember!=null:browser.overdriveRemember(data)
+	else:
+		var file=FileAccess.open("user://district.json",FileAccess.WRITE)
+		if file:file.store_string(data)
+
+func show_street():
+	if not neighborhood:
+		neighborhood=District.new()
+		add_child(neighborhood)
+	journey=true
+	floor_set.hide()
+	for model in models:model.hide()
+	neighborhood.show()
+	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+	camera.size=12.6
+	camera.position=Vector3(street.x,9.2,street.y+10.)
+	transition("district")
+	stroll(0,0)
+	remember()
+
+func stroll(keys:int,dt:float):
+	time+=dt
+	var dir=Vector2(int(bool(keys&2))-int(bool(keys&1)),int(bool(keys&8))-int(bool(keys&4))).normalized()
+	if state!="district":dir=Vector2.ZERO
+	if dir!=Vector2.ZERO:
+		facing=atan2(dir.x,dir.y)
+		street+=dir*dt*(5.94 if keys&128 else 3.87)
+		street=street.clamp(Vector2(-9,-2),Vector2(9,4))
+		next_save=.12
+	elif next_save>0:
+		next_save-=dt
+		if next_save<=0:remember()
+	neighborhood.walk(street.x,street.y,facing,dir!=Vector2.ZERO,time)
+	door=""
+	for item in [[-6,-1.4,"HOME"],[0,-1.4,"MODEL SHOP"],[4,1,"RIN"],[6,-1.4,"SCHOOL CLUB"]]:
+		if street.distance_to(Vector2(item[0],item[1]))<1.9:
+			door=item[2]
+			break
+	camera.position=camera.position.lerp(Vector3(clampf(street.x,-6.5,6.5),9.2,street.y*.72+10),minf(1,dt*8))
+	camera.rotation=Vector3(-.717,0,0)
+	if state=="crossfade":
+		reveal+=dt
+		if not Rig.calm:camera.size=12.6-9.3*smoothstep(.0,.62,reveal)
+		if reveal>.64 or Rig.calm:
+			remember()
+			challenge=true
+			show_table()
+			start_match()
+

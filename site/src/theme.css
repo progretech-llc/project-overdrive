@@ -205,3 +205,7 @@ body.opening{overflow:hidden}
 }
 @media(max-height:625px) and (orientation:portrait){.herotext{padding-bottom:66px}}
 
+
+@media(min-width:950px){.stills{grid-template-columns:repeat(4,minmax(0,1fr))}.stills h3{font-size:32px}}
+#quality{background:#182a41;color:white;padding:8px}.playinfo label{display:inline-block;margin-right:18px}#town{color:#ffcc32}
+@media(max-width:455px){.toolbar button{font-size:12px;padding-inline:3px}.toolbar{gap:0}#newBuild{font-size:12px}}

@@ -80,6 +80,13 @@ def capture(page, origin, tmp):
     state('battle')
     page.wait_for_function("document.querySelector('#slots').innerText.includes('BULWARK')",timeout=6000)
     print('Workshop save committed')
+    press('n')
+    state('room')
+    press('Enter')
+    state('district')
+    page.keyboard.down('ArrowRight'); page.wait_for_timeout(1530); page.keyboard.up('ArrowRight')
+    page.wait_for_timeout(400)
+    shot('district')
 
 if __name__=='__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=SITE.parent/'builds/website')) as server, tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:

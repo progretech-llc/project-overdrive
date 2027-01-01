@@ -15,7 +15,7 @@ verify_packages() {
     # An incomplete dependency export can still exit successfully. Check the
     # unencrypted Godot 4.4 pack directory, including the two embedded packs.
     for package in "$out/web/index.pck" "$out/linux/Overdrive.x86_64" "$out/windows/Overdrive.exe"; do
-        for asset in arena.gdc effects.gdc enamel.gdc fighter.gdc hud.gdc rig.gdc stadium.gdc roster.json; do
+        for asset in arena.gdc effects.gdc enamel.gdc fighter.gdc hud.gdc rig.gdc stadium.gdc riverside.gdc figures/vanguard.json figures/bulwark.json roster.json; do
             LC_ALL=C grep -aqF "$asset" "$package" || { echo "Missing $asset in $package" >&2; return 1; }
         done
     done

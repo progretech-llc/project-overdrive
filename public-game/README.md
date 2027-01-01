@@ -1,10 +1,12 @@
 # Project Overdrive combat alpha
 
-Combat alpha · 0.1.0-alpha.1 · Godot 4.4.1 · GL Compatibility · 1280 × 720
+Figure RPG alpha · 0.2.0-alpha.1 · Godot 4.4.1 · GL Compatibility · 1280 × 720
 
 `public-game/` is a self-contained Godot resource root. The game opens directly in a 75-second duel against the first remaining CPU rival. Win five bouts with one chassis to earn a crown. A knockout ends the bout immediately. If the clock expires, the higher health total wins. A loss or draw offers a rematch. The Workshop changes the bot and paint. Applying a different chassis starts a fresh circuit and keeps total wins and crowns.
 
 ## Play
+ 
+Press N for Riverbend. Enter leaves the bedroom and activates the nearby location. Visit the blue shop to customize your figure or meet Rin to start a duel. The browser stores location separately from the transferable combat save.
 
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |

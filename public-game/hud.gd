@@ -137,7 +137,7 @@ func menu_screen():
 	label(game.title.to_upper() if result else "PAUSED",637,218,57,PALE,1,true)
 	var detail := "%s    vs    %s"%[game.units[0].spec.name,game.units[1].spec.name]
 	if result:
-		detail = "%d wins     /     %d crowns"%[game.wins,game.crowns]
+		detail = "WINS    %d     /     CROWNS    %d"%[game.wins,game.crowns]
 	label(detail,640,260,22,FAINT,1)
 	for i in game.menu_items.size():
 		var current: bool = i==game.menu
@@ -152,9 +152,9 @@ func workshop():
 	cut(567,0,766,720,Color("0a1125fa"),71)
 	cut(559,0,5,720,GOLD,71)
 	cut(0,0,509,84,NAVY,39)
-	label("WORKSHOP",37,58,40,PALE,0,true)
+	label("MODEL SHOP",37,58,40,PALE,0,true)
 	label("0%d    /    06"%[game.preview+1],381,56,22,ICE)
-	label("CHASSIS",675,67,18,GOLD if game.row==0 else FAINT)
+	label("FIGURE",675,67,18,GOLD if game.row==0 else FAINT)
 	label("<  "+data.name.to_upper()+"  >",670,130,49,PALE if game.row==0 else FAINT,0,true)
 	label(data.role+"     /     "+data.special,675,177,24,ICE)
 	draw_multiline_string(ThemeDB.fallback_font,Vector2(675,222),data.description,HORIZONTAL_ALIGNMENT_LEFT,532,20,3,FAINT)
@@ -174,7 +174,7 @@ func workshop():
 	label("UP / DOWN    Choose row       LEFT / RIGHT    Change",671,654,17,FAINT)
 	label("ENTER / A    Apply and start      ESC / START    Back",671,689,18,PALE)
 	cut(-22,603,537,78,NAVY,23)
-	label("CHANGING BOTS RESTARTS THE CIRCUIT",28,649,19,PALE,0,true)
+	label("CHANGING FIGURES RESTARTS THE CIRCUIT",28,649,19,PALE,0,true)
 
 func credits():
 	draw_rect(Rect2(0,0,1280,720),Color(0.018,0.03,0.09,0.94))
@@ -188,7 +188,37 @@ func _draw():
 	if game==null or game.units.is_empty():
 		return
 	match game.state:
+		"room","district","talk","crossfade","homecoming":district_card()
 		"select": workshop()
 		"credits": credits()
 		"battle": battle()
 		_: menu_screen()
+
+func district_card():
+	cut(0,0,414,62,NAVY,21)
+	label("RIVERBEND     /     %02d STARS"%game.wins,31,40,24,GOLD,0,true)
+	var heading_text="AFTER SCHOOL"
+	var line="Home     •     Model shop     •     Rin at the river     •     School club"
+	match game.state:
+		"room":
+			heading_text="03:45 PM   /   YOUR WORKBENCH"
+			line="Rin left a note. “Bring your figure to the river!”       OK  /  Go outside"
+		"district":
+			if game.door!="":
+				heading_text=game.door
+				line="OK  /  Talk to Rin" if game.door=="RIN" else "OK  /  Enter"
+			else:line="Walk with the arrows. Visit the blue shop, then find Rin east of it."
+		"talk":
+			heading_text="RIN" if game.door=="RIN" else "SCHOOL CLUB"
+			line="I tuned my frame all lunch break. One match?      OK  /  Accept"
+		"homecoming":
+			heading_text="RIN   /   AFTER THE MATCH"
+			line=game.token_message+"     OK  /  Continue"
+		"crossfade":
+			draw_rect(Rect2(0,0,1280,720),Color(.91,.95,1.,clampf(game.reveal*1.53,0,1)))
+			return
+	cut(42,569,1191,123,Color("09142cf4"),21)
+	cut(52,568,605,5,GOLD,0)
+	label(heading_text,90,614,26,GOLD,0,true)
+	label(line,90,658,25,PALE)
+

@@ -53,6 +53,8 @@ def symbol():
         d.polygon([(384,590),(419,466),(478,427),(652,427),(616,551),(552,590)],"#0b1020")
         d.polygon([(140,577),(303,577),(464,480),(532,480),(307,656),(122,656)],"#f34336")
         d.polygon([(713,258),(840,258),(894,186),(767,186)],"#f34336")
+        d.polygon([(330,324),(473,435),(622,380),(700,310),(552,499),(445,499)],"#247bff")
+        d.polygon([(290,261),(474,375),(673,300),(514,440),(460,440)],"#ffcc32")
         im.resize((min(size,512),)*2,Image.Resampling.LANCZOS).save(assets/("maskable.png" if size==1024 else f"icon-{size}.png"))
 def wordmark():
     shapes={"O":"M0 14 14 0H68V66L54 80H0ZM21 20V60H47V20Z",
@@ -125,7 +127,7 @@ revision=hashlib.sha256(b"".join(p.read_bytes() for p in [Path(__file__),here/"s
 release_data={**notes,"revision":revision,"base":base,"webSize":download,"sizes":files,"packages":packages,"roster":bots,
               "engine":"Godot 4.4.1","offline":True}
 media=here/"captures"
-for name in ('battle.webp','workshop.webp','ladder.webp','gameplay.mp4'):
+for name in ('battle.webp','workshop.webp','ladder.webp','district.webp','gameplay.mp4'):
     if (media/name).exists():shutil.copyfile(media/name,assets/name)
     elif not args.preview:raise RuntimeError("Capture missing "+name)
 
@@ -137,7 +139,7 @@ brand='<img src="/assets/mark.svg" alt="Overdrive" width="204" height="32">'
 play='<a class="button hot magnet" href="/play/"><i class="tri"></i>Play now</a>'
 install='<a class="button edge" href="/install/"><i class="arrow"></i>Install game</a>'
 nav=f'''<header><a class="brand" href="/" aria-label="Overdrive home">{brand}</a>
-<button class="menu" aria-controls="links" aria-expanded="false">Menu ☰</button><nav id="links"><a href="/#gameplay">Gameplay</a><a href="/robots/">Robots</a><a href="/#story">The story</a><a href="/development/">Journal</a><a href="/download/">Downloads</a></nav>
+<button class="menu" aria-controls="links" aria-expanded="false">Menu ☰</button><nav id="links"><a href="/#gameplay">Gameplay</a><a href="/robots/">Figures</a><a href="/#story">The story</a><a href="/development/">Journal</a><a href="/download/">Downloads</a></nav>
 <a class="capsule" href="/play/"><i class="tri"></i> Play now</a></header>'''
 footer=f'''<footer><div class="wrap"><div class="foot-links"><a href="/">{brand}</a><a href="/credits/">Credits</a><a href="https://github.com/progretech-llc/project-overdrive">Source code ↗</a><a href="/changelog/">Changelog</a><a href="/install/">Install</a><a href="/download/">Downloads</a><a href="https://progretech.com/contact/">Contact &amp; IP concerns ↗</a></div>
 <p>{disclaimer}</p><small>Made by Edwin Rodriguez &nbsp; / &nbsp; Free to play &nbsp; / &nbsp; No account required</small></div></footer>'''
@@ -148,7 +150,7 @@ def buttons(items,attr):
 def stats():
     return ''.join(f'<div><dt>{k}</dt><dd><meter min="0" max="100" value="0" data-stat="{k}"></meter><b>—</b></dd></div>' for k in ('attack','defense','speed','agility','energy'))
 def scene(tag="h2"):
-    return f'''<section class="garage wrap" id="garage"><small>MODEL SELECT &nbsp; / &nbsp; <span id="ordinal"></span></small><{tag}>Robot garage</{tag}>
+    return f'''<section class="garage wrap" id="garage"><small>MODEL SELECT &nbsp; / &nbsp; <span id="ordinal"></span></small><{tag}>Figure garage</{tag}>
 <div class="list" id="modelList">{buttons([b['name'] for b in bots],'model')}</div>
 <div class="kit"><div class="show"><div class="stage" id="turntable" role="group" tabindex="0" aria-label="Rotate the selected robot with left and right. Zoom with plus or minus."><div id="fallback" class="pixel"></div></div>
 <div class="spin"><button id="ccw" aria-label="Rotate left">↶</button><button id="cw" aria-label="Rotate right">↷</button><span>DRAG TO ROTATE</span><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></div><div class="stances">{buttons(["Idle","Stance","Attack","Signature","Explode"],"pose")}</div></div>
@@ -159,14 +161,14 @@ intro='''<div id="intro" hidden><div class="room"><img src="/assets/bedroom-1700
 hero=f'''<section class="hero"><picture id="poster"><source media="(max-width:700px)" srcset="/assets/arena-900.webp"><img src="/assets/arena-1700.webp" alt="Vanguard and Bulwark clash over a miniature ring" fetchpriority="high"></picture><canvas id="dust" aria-hidden="true"></canvas>
 <div class="herotext"><div class="tag"><span></span>An independent fan project<span></span></div><h1><img src="/assets/mark.svg" alt="Overdrive" width="656" height="104"></h1>
 <h2>Small machines. <em>Massive battles.</em></h2><p>Build your robot. Find your rivals. Fight your way to the championship.</p><div class="actions">{play}{install}</div>
-<div class="secondary"><button id="watch"><span class="circle">▶</span> Watch gameplay</button><a href="#garage">Explore robots ↓</a></div></div>
+<div class="secondary"><button id="watch"><span class="circle">▶</span> Watch gameplay</button><a href="#garage">Explore figures ↓</a></div></div>
 <div class="tape"><span><i></i>{escape(notes["channel"])} &nbsp; v{version}</span><span>{mb(download)} web · Offline available</span><span>{" &nbsp; / &nbsp; ".join(notes["inputs"])}</span></div>
 </section>'''
 story=f'''<section class="story wrap" id="story"><div class="roomprint"><img src="/assets/bedroom-900.webp" alt="A tiny model waiting beside a handheld on a lamp-lit bedroom desk" loading="lazy"><button class="line" id="again">Replay opening ↻</button></div><div><small>EDWIN'S NOTE &nbsp; / &nbsp; 01</small><h2>Some games stay with you.</h2>{paragraphs}<strong>Edwin Rodriguez</strong><br>Creator of ProgreTech</div></section>
 <div class="compare wrap"><div class="split" id="split"><div id="modern" aria-label="Vanguard in 3D"></div><div class="pixel" id="retro"></div><div id="divider"></div></div><label for="slider">Vanguard &nbsp; / &nbsp; Pixel to plastic</label><input id="slider" type="range" min="0" max="100" value="50" aria-label="Compare pixel art with cel shading"></div>'''
 def showcase():
-    rows=[('battle','Challenge your rivals','Close the distance, read their guard and commit to your signature move.'),('workshop','Build your machine','Choose a chassis and paint it. Individual component swaps are planned.'),('ladder','Become a champion','Enter the tournament, beat the ladder and defend your record.')]
-    return '''<section class="reel wrap" id="gameplay"><small>IN GAME &nbsp; / &nbsp; COMBAT ALPHA</small><h2>Inside the ring</h2><div class="stills">'''+''.join(f'<article><button data-still="{key}"><img loading="lazy" src="/assets/{key}.webp" alt="Enlarge {title}"></button><h3>{title}</h3><p>{text}</p></article>' for key,title,text in rows)+'''</div><div class="future"><small>IN DEVELOPMENT</small> Explore the city · Meet rivals in neighborhood shops and discover new parts.</div><button class="button edge" id="reel">Watch gameplay</button></section><dialog id="viewer"><button class="close">Close ×</button><video controls playsinline preload="none" hidden></video><img alt="Game capture" hidden></dialog>'''
+    rows=[('battle','Challenge your rivals','Close the distance, read their guard and commit to your signature move.'),('workshop','Build your machine','Choose a chassis and paint it. Individual component swaps are planned.'),('district','Explore Riverbend','Visit the blue model shop or meet Rin beside the river.'),('ladder','Enter tournaments','Enter the tournament, beat the ladder and defend your record.')]
+    return '''<section class="reel wrap" id="gameplay"><small>IN GAME &nbsp; / &nbsp; FIGURE RPG ALPHA</small><h2>Inside the ring</h2><div class="stills">'''+''.join(f'<article><button data-still="{key}"><img loading="lazy" src="/assets/{key}.webp" alt="Enlarge {title}"></button><h3>{title}</h3><p>{text}</p></article>' for key,title,text in rows)+'''</div><div class="future"><small>AFTER SCHOOL</small><a href="/play/?mode=town">Start at the workbench and explore Riverbend →</a></div><button class="button edge" id="reel">Watch gameplay</button></section><dialog id="viewer"><button class="close">Close ×</button><video controls playsinline preload="none" hidden></video><img alt="Game capture" hidden></dialog>'''
 def banner(eyebrow,title,copy):
     return f'<div class="pagehead wrap"><small>{eyebrow}</small><h1>{title}</h1><p>{copy}</p></div>'
 def bullets(lines):return '<ul>'+''.join(f'<li>{escape(t)}</li>' for t in lines)+'</ul>'
@@ -183,20 +185,20 @@ for name,tip in [("Chrome · Windows, Linux or macOS","Choose the install icon i
 setup+='''</div></article><article class="panel"><small>02 &nbsp; / &nbsp; GAME FILES</small><h3 id="readiness">Checking storage…</h3><dl id="usage"></dl><progress max="1" value="0"></progress><p id="feedback" role="status"></p>
 <button class="button hot" id="cache">Download for offline play</button><div class="smallrow"><button id="refresh">Check for updates</button><button id="manage">Manage storage</button></div><div id="maintenance" hidden><p>These actions keep your local saves.</p><button id="repair">Repair files</button><button id="clear">Remove offline files</button></div></article></div>'''+saves+'''</section>'''
 def pad(items):return ''.join(f'<button data-key="{mask}" aria-label="{title}">{key}</button>' for mask,key,title in items)
-launcher=f'''<div class="launch"><div class="toolbar"><a href="/" aria-label="Return to website">← <span>Website</span></a><a id="newBuild" href="/install/" hidden>Update ready</a><span id="pad">Keyboard</span><button id="touch">Touch</button><button id="audio">Sound off</button><button id="pause">Pause</button><button id="full">Fullscreen</button></div>
+launcher=f'''<div class="launch"><div class="toolbar"><a href="/" aria-label="Return to website">← <span>Website</span></a><a id="newBuild" href="/install/" hidden>Update ready</a><span id="pad">Keyboard</span><button id="town">Town</button><button id="touch">Touch</button><button id="audio">Sound off</button><button id="pause">Pause</button><button id="full">Fullscreen</button></div>
 <div class="screen"><canvas id="game" tabindex="0" aria-label="Overdrive arena"></canvas><div id="load"><img src="/assets/mark.svg" alt="Overdrive"><p id="loading" role="status">Reading the release…</p><progress id="bar" max="1" value="0"></progress><button id="retry" hidden>Retry launch</button></div></div>
 <div class="pad" hidden><div>{pad([(1,'←','Left'),(4,'↑','Jump'),(8,'↓','Down'),(2,'→','Right')])}</div><div>{pad([(128,'D','Dash'),(64,'G','Guard'),(16,'J','Light'),(32,'K','Heavy'),(256,'U','Special'),(512,'OK','Confirm')])}</div></div></div>
-<section class="wrap playinfo"><small>COMBAT ALPHA · {version}</small><h1>Play Overdrive</h1><p>Move with the arrows, jump with ↑, use J and K to strike, L to guard, Shift to dash and U for your special. Enter confirms. Escape pauses. B opens the workshop.</p><p>On touch screens rotate to landscape for a larger arena. Use OK to confirm a menu choice.</p><output id="update"></output><p><a class="line" href="/install/">Offline play and updates →</a></p>{saves}</section>'''
+<section class="wrap playinfo"><small>FIGURE RPG ALPHA · {version}</small><h1>Play Overdrive</h1><p>Move with the arrows, jump with ↑, use J and K to strike, L to guard, Shift to dash and U for your special. Enter confirms. Escape pauses. B opens the workshop. N or the controller Back button opens the neighborhood. Press Enter or OK at a doorway or near Rin.</p><p>On touch screens rotate to landscape for a larger arena. Use OK to confirm a menu choice.</p><label>Figure quality <select id="quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option><option value="3">Ultra</option></select></label> <label><input id="calm" type="checkbox"> Reduce motion</label> <a class="line" href="/play/?mode=town">Neighborhood →</a><output id="update"></output><p><a class="line" href="/install/">Offline play and updates →</a></p>{saves}</section>'''
 
 journal=banner("DEVELOPMENT JOURNAL","From the workbench",f"{notes['channel']} · {version} · {notes['date']}")+'''<section class="wrap"><img class="feature" src="/assets/battle.webp" alt="Combat build in play"><h2>''' +notes['title']+'</h2>'+bullets(notes["notes"])+'''<details open><summary>Robot progress</summary>'''+bullets([f"{b['name']} · {b['special']} · playable" for b in bots])+'''</details><details><summary>Engine improvements</summary><p>Godot 4.4.1 drives the same tournament in a single-threaded web export and two native PC builds. Battles use articulated 3D miniatures on a side-view plane.</p></details><details><summary>Upcoming features</summary>'''+bullets(notes["next"])+'</details><details><summary>Known issues</summary>'+bullets(notes["issues"])+'</details><a href="/changelog/" class="line">Release history →</a></section>'
 changelog=banner("PUBLIC BUILDS","Changelog","Release history for the original combat alpha.")+'<section class="wrap">'+''.join(f'<details open><summary>{r["date"]} · {r["version"]} · {escape(r["title"])}</summary>'+bullets(r["notes"])+'</details>' for r in [notes,*notes["history"]])+play+'</section>'
 tribute=credits+'''<section class="wrap"><h2>Behind the original</h2><p>In 1998 Capcom published Gekitō Power Modeler in Japan. Sun Corporation released Power Quest under the Sunsoft name in the United States that December.</p>
 <p>For the Game Boy Color edition, Kuniharu Takeuchi programmed the game. Mitsuyasu Nomoto designed the characters. Kazunori Shimizu, Hideki Shibagaki and Kazuo Asakura created graphics, and Koichi Fujiwara worked on sound. Atsushi Naono and Takashi Sugioka provided production and tool support.</p>
 <p><a href="https://www.mobygames.com/game/48796/power-quest/releases/">Regional publishing record ↗</a> · <a href="https://www.mobygames.com/game/48796/power-quest/credits/gameboy/">Japanese staff record ↗</a></p>
-<h2>Overdrive</h2><p>Created by Edwin Rodriguez, creator of ProgreTech. The original robots and miniature arenas in this combat alpha are built with Godot. Promotional illustrations were made with AI assistance. The garage and workbench use Three.js. Motion design draws on licensed VividSites resources.</p>
+<h2>Overdrive</h2><p>Created by Edwin Rodriguez, creator of ProgreTech. The articulated figures and miniature arena in this alpha are built with Godot. Promotional illustrations were made with AI assistance. The garage and workbench use Three.js. Motion design draws on licensed VividSites resources.</p>
 <p>Licenses &nbsp; <a href="/assets/engine-license.txt">Godot</a> · <a href="/assets/three-license.txt">Three.js</a> · <a href="/assets/barlow-license.txt">Barlow</a> · <a href="/assets/barlow-condensed-license.txt">Barlow Condensed</a></p></section>'''
 pages={"":("Overdrive — A Fan-Made 2.5D Robot Fighting RPG",hero+showcase()+scene()+desk+story+credits+intro),
-       "robots":("Robot garage",scene("h1")+desk),"play":("Play Overdrive",launcher),
+       "robots":("Figure garage",scene("h1")+desk),"play":("Play Overdrive",launcher),
        "development":("Development journal",journal),"changelog":("Changelog",changelog),"credits":("Credits",tribute),
        "download":("Download Overdrive",get),"install":("Install Overdrive",setup),"releases":("Published releases",archive)}
 urls=[]

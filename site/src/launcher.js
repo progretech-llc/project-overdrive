@@ -7,6 +7,19 @@ const params=new URL(location.href).searchParams;
 const choice=data.roster.find(b=>b.id===params.get('bot'));
 const color=params.get('paint');
 const slot=[1,2,3].includes(+params.get('slot'))?+params.get('slot'):1;
+const quality=$('#quality');
+const calm=$('#calm');
+const value=(key,defaultValue)=>{try{return localStorage.getItem(key)??defaultValue}catch{return defaultValue}};
+const keep=(key,v)=>{try{localStorage.setItem(key,v)}catch{}};
+quality.value=value('od-quality',navigator.maxTouchPoints?'1':'2');
+calm.checked=value('od-motion',matchMedia('(prefers-reduced-motion:reduce)').matches?'1':'0')==='1';
+window.overdriveQuality=Number(quality.value);
+window.overdriveCalm=calm.checked;
+window.overdriveTown=params.get('mode')==='town';
+window.overdriveTrail=value('od-map-'+slot,'');
+window.overdriveRemember=v=>keep('od-map-'+slot,v);
+quality.onchange=()=>{keep('od-quality',quality.value);window.overdriveQuality=Number(quality.value)};
+calm.onchange=()=>{keep('od-motion',calm.checked?'1':'0');window.overdriveCalm=calm.checked};
 const canvas=$('#game');
 const pad=$('.pad');
 const message=$('#loading');
@@ -53,6 +66,7 @@ window.addEventListener('blur',clear);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){clear();if(window.overdriveState==='battle')tap(1024)}
 });
+$('#town').onclick=()=>{tap(16384);canvas.focus()};
 $('#pause').onclick=()=>{tap(1024);canvas.focus()};
 window.overdriveMuted=true;
 $('#audio').onclick=()=>{

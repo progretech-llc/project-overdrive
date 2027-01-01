@@ -4,7 +4,7 @@ const Rig = preload("res://rig.gd")
 const Fighter = preload("res://fighter.gd")
 
 func parts(r):
-	return [r.head,r.body]+r.shoulders+r.arms+r.arms_lower+r.fists+r.legs+r.knees+r.shoes
+	return r.parts
 
 func geometry(low,high):
 	var a = low.mesh.surface_get_arrays(0)
@@ -22,7 +22,9 @@ func geometry(low,high):
 			vertices[k]=vertices.size()
 			output.append_array(k)
 		indices.append(vertices[k])
-	return [output,indices]
+	var remap=[]
+	for i in a[Mesh.ARRAY_INDEX]:remap.append(indices[i])
+	return [output,remap]
 
 func key(r,spec,tick):
 	var unit=Fighter.new(spec,Color.WHITE,1)

@@ -136,11 +136,11 @@ export function turntable(el,bot,mode,reduced){
     explode+=((action===4?1:0)-explode)*f;
     const split=opening?(1-ease((t-1.55)/1.23))*2.6:explode;
     const root=rig.root;
-    const height=spec.id==='bulwark'||spec.id==='titan'?1.595:1.49;
+    const height=spec.id==='bulwark'||spec.id==='titan'?1.73:1.72;
     const lift=action===3&&spec.id==='tempest'?burst*.63:0;
     root.position.set(-.18+burst*(action===3&&spec.id==='specter'?.31:-.13),.025+lift,0);
     root.rotation.y=opening?-.3-1.2*(1-ease((t-1.35)/1.75)):yaw+(reduced?0:Math.sin(t*.49)*.094);
-    const distance=(garage?7.15:7.05)*Math.max(1,.96/camera.aspect)/zoom;
+    const distance=(garage?8.22:8.05)*Math.max(1,.96/camera.aspect)/zoom;
     camera.position.set(0,opening?height+.12:height+.91,opening?distance+4*(1-ease((t-1.15)/1.9)):distance+explode*2.7);
     camera.lookAt(0,height-split*.06,0);
     if(action===1)rig.pose(0,2,.87);
@@ -187,7 +187,7 @@ export function turntable(el,bot,mode,reduced){
     const current=++serial;
     spec=next;tint=next.color;
     try{
-      const file=await fetchRig(next.id);
+      const file=await fetchRig(next.id);canvas.hidden=false;
       if(stage3d.gone||current!==serial)return;
       if(rig)release(rig.root);
       rig=model(file,tint);scene.add(rig.root);
