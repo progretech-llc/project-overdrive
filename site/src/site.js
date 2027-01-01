@@ -55,7 +55,7 @@ if($('#install')){
       try{latest=await (await fetch('/release.json')).json()}catch{latest=data}
     }
     const status=await inspect();
-    const upgrade=status.ready&&latest.version!==status.version;
+    const upgrade=status.ready&&(latest.version!==status.version||latest.revision!==status.revision);
     const size=latest.offlineSize;
     if(network)feedback.textContent=offline?'Network unavailable. Showing the saved release.':upgrade?'A new release is ready to download.':'Checked the release server.';
     state.textContent=status.ready?'Offline ready':status.bytes?'Repair needed':'Online only';

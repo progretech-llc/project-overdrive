@@ -23,7 +23,12 @@ function validate(manifest) {
       throw new Error(`Invalid release entry: ${url}`);
     seen.add(url);
   }
-  if (!seen.has('/play/')) throw new Error('Missing play page.');
+  const base = '/releases/' + version + '/web/index';
+  const required = ['/play/', '/install/', '/assets/launcher.js','/assets/saves.js',
+      '/assets/offline.js','/assets/save-ui.js','/assets/theme.css','/manifest.webmanifest',
+      ...['.js','.wasm','.pck','.audio.worklet.js','.audio.position.worklet.js'].map(ext=>base+ext)];
+  if (!required.every(s=>seen.has(s)) || manifest.base!=='/releases/'+version+'/')
+    throw new Error('Incomplete release manifest.');
   return manifest;
 }
 
@@ -81,7 +86,7 @@ export async function inspect() {
       if (await verified(cache, file)) state.bytes += file.size;
       else complete = false;
     }
-    if (complete) Object.assign(state, { ready: true, version });
+    if (complete) Object.assign(state, { ready: true, version, revision: JSON.parse(text).revision });
   } catch { /* Evicted or unreadable storage is never ready. */ }
   return state;
 }

@@ -14,9 +14,10 @@ const loadBox=$('#load');
 const bar=$('#bar');
 let started=false, crashed=false, pulse=0;
 const held=new Map();
+const pressedAt=new Map();
 const sync=()=>window.overdriveInput=Array.from(held.values()).reduce((n,x)=>n|x,pulse);
 const tap=bit=>{pulse=bit;sync();setTimeout(()=>{pulse=0;sync()},175)};
-const clear=()=>{held.clear();pulse=0;sync()};
+const clear=()=>{held.clear();pressedAt.clear();pulse=0;sync()};
 const onError=reason=>{
   if(crashed)return;
   crashed=true;
@@ -37,11 +38,14 @@ $('#touch').onclick=()=>touchMode(pad.hidden);
 for(const button of pad.querySelectorAll('button')){
   button.onpointerdown=e=>{
     e.preventDefault();button.setPointerCapture(e.pointerId);
-    held.set(e.pointerId,+button.dataset.key);sync();
+    pressedAt.set(e.pointerId,performance.now());held.set(e.pointerId,+button.dataset.key);sync();
     button.classList.add('pressed');
   };
   button.onlostpointercapture=button.onpointerup=button.onpointercancel=e=>{
-    held.delete(e.pointerId);button.classList.remove('pressed');sync();
+    const mask=held.get(e.pointerId),time=pressedAt.get(e.pointerId);
+    held.delete(e.pointerId);pressedAt.delete(e.pointerId);
+    button.classList.remove('pressed');sync();
+    if(mask&&e.type==='pointerup'&&performance.now()-time<75)tap(mask);
   };
   button.onclick=e=>{if(e.detail===0)tap(+button.dataset.key)};
 }
@@ -91,7 +95,10 @@ function monitor(){
 const notify=async()=>{
   try{
     const live=await check();
-    if(live.version!==data.version)$('#update').textContent='Update '+live.version+' available. Finish this match, then reopen the launcher.';
+    if(live.version!==data.version||live.revision!==data.revision){
+      $('#update').textContent='Update available. Finish this match, then reopen the launcher.';
+      $('#newBuild').hidden=false;
+    }
   }catch{}
 };
 async function launch(){
@@ -105,7 +112,7 @@ async function launch(){
     script.src=exe+'.js';script.onload=ok;script.onerror=()=>fail(Error("Game not downloaded."));document.head.append(script);
   });
   const sizes=Object.fromEntries(['.pck','.wasm'].map(ext=>[exe+ext,data.sizes['index'+ext]]));
-  const engine=new window.Engine({executable:exe,mainPack:exe+'.pck',fileSizes:sizes,canvas,canvasResizePolicy:1,
+  const engine=new window.Engine({executable:exe,mainPack:exe+'.pck',fileSizes:sizes,canvas,canvasResizePolicy:0,
     focusCanvas:true,ensureCrossOriginIsolationHeaders:false,unloadAfterInit:true,
     onExit:code=>onError('Game exited ('+code+').'),
     onProgress:(n,total)=>{
@@ -116,8 +123,10 @@ async function launch(){
   const resize=()=>{
     const bounds=canvas.parentElement.getBoundingClientRect();
     const scale=Math.min(1.6,window.devicePixelRatio||1,1920/Math.max(1,bounds.width));
-    canvas.width=Math.round(bounds.width*scale);
-    canvas.height=Math.round(bounds.height*scale);
+    const width=Math.max(16,Math.round(bounds.width*scale));
+    const height=Math.max(9,Math.round(bounds.height*scale));
+    if(canvas.width!==width)canvas.width=width;
+    if(canvas.height!==height)canvas.height=height;
   };
   resize();
   new ResizeObserver(resize).observe(canvas.parentElement);

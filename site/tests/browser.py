@@ -40,6 +40,10 @@ def battle(p,state='battle',timeout=90000):
     wait(p,"want=>window.overdriveState===want||!document.querySelector('#retry').hidden",arg=state,timeout=timeout)
     assert p.evaluate('window.overdriveState')==state,p.locator('#loading').inner_text()
     wait(p,"document.querySelector('#load').hidden",timeout=5000)
+    assert p.evaluate('''()=>{
+        const c=document.querySelector('#game'),r=c.getBoundingClientRect(),screen=c.parentElement.getBoundingClientRect();
+        return Math.abs(r.width-screen.width)<2 && Math.abs(r.height-screen.height)<2 && Math.abs(r.width/r.height-c.width/c.height)<.015;
+    }'''), 'Game canvas does not fit the available screen'
     print('Game',state,flush=True)
 
 def press(p,key):
@@ -210,6 +214,11 @@ def compat(pw,base,folder,kind):
             battle(p,'battle',8000)
             wait(p,"document.querySelector('#slots').innerText.includes('BULWARK')")
         p.screenshot(path=folder/(kind+'.png'))
+        if touch:
+            p.set_viewport_size(dict(width=390,height=844))
+            p.wait_for_timeout(750)
+            battle(p)
+            p.screenshot(path=folder/'portrait.png')
         print(kind,'battle and workshop save passed',flush=True)
     finally:
         browser.close()

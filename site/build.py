@@ -121,7 +121,8 @@ for platform,binary in (("Windows","Overdrive.exe"),("Linux","Overdrive.x86_64")
             z.writestr(entry,item.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
     packages.append(dict(platform=platform,arch="x86-64",**info(web.parent/filename)))
 files={i['url'].split('/')[-1]:i["size"] for i in web_files}
-release_data={**notes,"base":base,"webSize":download,"sizes":files,"packages":packages,"roster":bots,
+revision=hashlib.sha256(b"".join(p.read_bytes() for p in [Path(__file__),here/"story.txt",here/"release.json",*sorted(source.glob("*.js")),source/"theme.css"])).hexdigest()[:12]
+release_data={**notes,"revision":revision,"base":base,"webSize":download,"sizes":files,"packages":packages,"roster":bots,
               "engine":"Godot 4.4.1","offline":True}
 media=here/"captures"
 for name in ('battle.webp','workshop.webp','ladder.webp','gameplay.mp4'):
@@ -138,7 +139,7 @@ install='<a class="button edge" href="/install/"><i class="arrow"></i>Install ga
 nav=f'''<header><a class="brand" href="/" aria-label="Overdrive home">{brand}</a>
 <button class="menu" aria-controls="links" aria-expanded="false">Menu ☰</button><nav id="links"><a href="/#gameplay">Gameplay</a><a href="/robots/">Robots</a><a href="/#story">The story</a><a href="/development/">Journal</a><a href="/download/">Downloads</a></nav>
 <a class="capsule" href="/play/"><i class="tri"></i> Play now</a></header>'''
-footer=f'''<footer><div class="wrap"><div class="foot-links"><a href="/">{brand}</a><a href="/credits/">Credits</a><a href="/changelog/">Changelog</a><a href="/install/">Install</a><a href="/download/">Downloads</a><a href="https://progretech.com/contact/">Contact &amp; IP concerns ↗</a></div>
+footer=f'''<footer><div class="wrap"><div class="foot-links"><a href="/">{brand}</a><a href="/credits/">Credits</a><a href="https://github.com/progretech-llc/project-overdrive">Source code ↗</a><a href="/changelog/">Changelog</a><a href="/install/">Install</a><a href="/download/">Downloads</a><a href="https://progretech.com/contact/">Contact &amp; IP concerns ↗</a></div>
 <p>{disclaimer}</p><small>Made by Edwin Rodriguez &nbsp; / &nbsp; Free to play &nbsp; / &nbsp; No account required</small></div></footer>'''
 with open(here/'story.txt') as file:
     paragraphs=''.join('<p>'+escape(t)+'</p>' for t in file.read().strip().split('\n\n'))
@@ -182,7 +183,7 @@ for name,tip in [("Chrome · Windows, Linux or macOS","Choose the install icon i
 setup+='''</div></article><article class="panel"><small>02 &nbsp; / &nbsp; GAME FILES</small><h3 id="readiness">Checking storage…</h3><dl id="usage"></dl><progress max="1" value="0"></progress><p id="feedback" role="status"></p>
 <button class="button hot" id="cache">Download for offline play</button><div class="smallrow"><button id="refresh">Check for updates</button><button id="manage">Manage storage</button></div><div id="maintenance" hidden><p>These actions keep your local saves.</p><button id="repair">Repair files</button><button id="clear">Remove offline files</button></div></article></div>'''+saves+'''</section>'''
 def pad(items):return ''.join(f'<button data-key="{mask}" aria-label="{title}">{key}</button>' for mask,key,title in items)
-launcher=f'''<div class="launch"><div class="toolbar"><a href="/" aria-label="Return to website">← <span>Website</span></a><span id="pad">Keyboard</span><button id="touch">Touch</button><button id="audio">Sound off</button><button id="pause">Pause</button><button id="full">Fullscreen</button></div>
+launcher=f'''<div class="launch"><div class="toolbar"><a href="/" aria-label="Return to website">← <span>Website</span></a><a id="newBuild" href="/install/" hidden>Update ready</a><span id="pad">Keyboard</span><button id="touch">Touch</button><button id="audio">Sound off</button><button id="pause">Pause</button><button id="full">Fullscreen</button></div>
 <div class="screen"><canvas id="game" tabindex="0" aria-label="Overdrive arena"></canvas><div id="load"><img src="/assets/mark.svg" alt="Overdrive"><p id="loading" role="status">Reading the release…</p><progress id="bar" max="1" value="0"></progress><button id="retry" hidden>Retry launch</button></div></div>
 <div class="pad" hidden><div>{pad([(1,'←','Left'),(4,'↑','Jump'),(8,'↓','Down'),(2,'→','Right')])}</div><div>{pad([(128,'D','Dash'),(64,'G','Guard'),(16,'J','Light'),(32,'K','Heavy'),(256,'U','Special'),(512,'OK','Confirm')])}</div></div></div>
 <section class="wrap playinfo"><small>COMBAT ALPHA · {version}</small><h1>Play Overdrive</h1><p>Move with the arrows, jump with ↑, use J and K to strike, L to guard, Shift to dash and U for your special. Enter confirms. Escape pauses. B opens the workshop.</p><p>On touch screens rotate to landscape for a larger arena. Use OK to confirm a menu choice.</p><output id="update"></output><p><a class="line" href="/install/">Offline play and updates →</a></p>{saves}</section>'''

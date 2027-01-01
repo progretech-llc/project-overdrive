@@ -59,6 +59,15 @@ def capture(page, origin, tmp):
         press(['ArrowRight','k','k','u','j'][i%5])
     state('result')
     page.wait_for_timeout(500)
+    # Play rematches through the real keyboard path for a tournament win still.
+    for attempt in range(4):
+        if page.evaluate("async()=>((await (await import('/assets/saves.js')).load(1))?.wins||0)>0"):break
+        press('Enter')
+        state('battle')
+        for key in ['ArrowRight','u','j']:page.keyboard.down(key)
+        state('result')
+        for key in ['ArrowRight','u','j']:page.keyboard.up(key)
+        page.wait_for_timeout(600)
     shot('ladder')
     press('Enter')
     state('battle')
